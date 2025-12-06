@@ -1,0 +1,53 @@
+Feature: textbook-generation
+
+Objective:
+Produce a complete, unambiguous specification for building an AI-native textbook with embedded RAG chatbot that is free-tier friendly, easy to build, and GitHub Pages deployable.
+
+Book Content:
+- 6 chapters; each chapter is short (3–6 pages), each page ≤ 800–1,200 words.
+- Assets: diagrams (SVG), code snippets, command-line steps, glossary, and 2–3 exercises per chapter.
+- Provide an ISBN-like local identifier for each chapter page for deterministic chunking.
+
+Structure & UI:
+- Docusaurus v2 with theme override for a minimal reading UI.
+- Auto-generated sidebar grouped by chapter.
+- Top header: search (Docusaurus local search), "Ask" floating button, language toggle (English / Urdu), login button (optional Better-Auth).
+- Inline "Select → Ask" widget: user can highlight text and press Ask; widget sends selected text + question to RAG backend.
+
+RAG Backend:
+- FastAPI microservice providing:
+  - Document ingestion endpoint (ingest markdown/HTML pages into embedding store).
+  - Embedding endpoint (use OpenAI small embedding or open-source sentence-transformer).
+  - Retrieval endpoint (Qdrant cloud free tier).
+  - Chat endpoint: accepts user query + optional selection; retrieves top N chunks and returns combined context to LLM.
+- Database: Neon serverless Postgres for metadata & user profiles (free tier).
+- Vector DB: Qdrant Cloud free tier for embeddings.
+- LLM: For free tier, support both Claude/Gemini (user-provided API keys) or smaller hosted model; integration layer abstracts model provider.
+- Security: store user API keys encrypted in Neon (or prompt users to input ephemeral keys).
+
+Embedding & Chunking:
+- Chunk size: 450–750 tokens with 20% overlap.
+- Embedding model: small embedding (cost-aware) with fallback to open-source model if user chooses.
+- Minimal vectors per page: 1–3 vectors depending on page length.
+
+Select-text behavior:
+- If user selects text, RAG retrieval must be constrained to the selected chunk(s) only.
+- If no selection, search the entire textbook corpus.
+
+Translation & Personalization (Optional):
+- Urdu toggle: pre-generate Urdu translations (via a translation pipeline) and store alternate versions per page; toggle switches the source used for embedding & RAG.
+- Personalization: When the user signs up (Better-Auth), store their background and offer "personalize" button which filters examples and exercises based on skill level (Beginner/Intermediate/Advanced).
+
+Dev/Build:
+- CI: GitHub Actions to build Docusaurus and run deploy to gh-pages.
+- Backend CI: Tests, type checks, container build pushing to Docker Hub or direct deploy to Railway/Render.
+- Health checks & environment variables documented.
+
+Operational (free-tier):
+- Default settings point to Qdrant free cloud + Neon free tier.
+- Document ingestion scripts can run locally and push to Qdrant.
+- Provide a "cost & ops" guide for teams that want to scale beyond free tier.
+
+Deliverables:
+- README with full setup steps and scripts
+- `ingest/` scripts: parse md → chunk → em

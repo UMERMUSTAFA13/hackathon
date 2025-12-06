@@ -1,0 +1,24 @@
+# Gitignore for Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+*.egg-info/
+
+# Gitignore for Node.js/TypeScript
+node_modules/
+dist/
+build/
+*.log
+.env*
+.docusaurus/
+.cache/
+
+# Universal Gitignore
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
